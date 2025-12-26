@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Gestión – Cambios de Franco</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root{
+    --negro:#0f1113;
+    --gris1:#2c2f33;
+    --gris2:#6b7280;
+    --gris3:#e5e7eb;
+    --fondo:#f4f6f9;
+}
+
+body{
+    margin:0;
+    padding:32px;
+    background:var(--fondo);
+    font-family:"Segoe UI",Arial,sans-serif;
+    font-size:14px;
+    color:var(--gris1);
+}
+
+.container{
+    max-width:1500px;
+    margin:auto;
+    background:#fff;
+    padding:36px 44px;
+    border-radius:10px;
+    box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:2px solid var(--negro);
+    padding-bottom:18px;
+    margin-bottom:26px;
+}
+
+.logo{
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-size:18px;
+}
+
+.logo span{
+    display:block;
+    font-size:11px;
+    color:var(--gris2);
+    margin-top:4px;
+}
+
+.titulo h1{
+    margin:0;
+    font-size:16px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+}
+
+.titulo p{
+    margin-top:4px;
+    font-size:11px;
+    color:var(--gris2);
+    text-align:right;
+}
+
+/* FORM */
+.form{
+    display:grid;
+    grid-template-columns:repeat(6,1fr) 140px;
+    gap:18px;
+    margin-bottom:22px;
+}
+
+label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.02em;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid var(--gris3);
+    font-size:13px;
+}
+
+input:focus,select:focus{
+    outline:none;
+    border-color:var(--negro);
+}
+
+button{
+    background:var(--negro);
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    padding:10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+button:hover{opacity:.9}
+
+/* FILTRO */
+.filtro{
+    display:flex;
+    justify-content:flex-start;
+    margin-bottom:14px;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+thead{
+    background:var(--negro);
+    color:#fff;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+}
+
+tbody tr{
+    border-bottom:1px solid var(--gris3);
+}
+
+tbody tr:hover{
+    background:#f8fafc;
+}
+
+.actions button{
+    background:none;
+    color:var(--negro);
+    font-size:15px;
+}
+
+/* FOOTER */
+.footer{
+    margin-top:28px;
+    font-size:11px;
+    color:var(--gris2);
+    text-align:right;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">
+            General Tomás Guido
+            <span>Sistema de Gestión Interna</span>
+        </div>
+        <div class="titulo">
+            <h1>Cambios de Franco</h1>
+            <p>Registro administrativo oficial</p>
+        </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="form">
+        <div>
+            <label>Línea</label>
+            <select id="linea">
+                <option>514</option>
+                <option>271</option>
+                <option>373</option>
+                <option>384</option>
+            </select>
+        </div>
+        <div>
+            <label>Legajo</label>
+            <input id="legajo">
+        </div>
+        <div>
+            <label>Mes</label>
+            <select id="mes">
+                <option>Enero</option><option>Febrero</option><option>Marzo</option>
+                <option>Abril</option><option>Mayo</option><option>Junio</option>
+                <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+                <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+            </select>
+        </div>
+        <div>
+            <label>Franco que deja</label>
+            <input id="deja">
+        </div>
+        <div>
+            <label>Franco que toma</label>
+            <input id="toma">
+        </div>
+        <div>
+            <label>&nbsp;</label>
+            <button onclick="guardar()">Registrar</button>
+        </div>
+        <div>
+            <label>&nbsp;</label>
+            <button onclick="generarPDF()">PDF</button>
+        </div>
+    </div>
+
+    <!-- FILTRO -->
+    <div class="filtro">
+        <div>
+            <label>Filtrar por línea</label><br>
+            <select id="filtroLinea" onchange="render()">
+                <option value="">Todas</option>
+                <option value="514">514</option>
+                <option value="271">271</option>
+                <option value="373">373</option>
+                <option value="384">384</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Línea</th>
+                <th>Legajo</th>
+                <th>Mes</th>
+                <th>Deja</th>
+                <th>Toma</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+    </table>
+
+    <div class="footer">
+        Sistema Gestión – General Tomás Guido
+    </div>
+
+</div>
+
+<script>
+let registros = JSON.parse(localStorage.getItem("francos")) || [];
+
+function guardar(){
+    registros.push({
+        fecha:new Date().toLocaleDateString("es-AR"),
+        linea:linea.value,
+        legajo:legajo.value,
+        mes:mes.value,
+        deja:deja.value,
+        toma:toma.value
+    });
+    localStorage.setItem("francos",JSON.stringify(registros));
+    render();
+}
+
+function borrar(i){
+    if(confirm("¿Eliminar este cambio de franco?")){
+        registros.splice(i,1);
+        localStorage.setItem("francos",JSON.stringify(registros));
+        render();
+    }
+}
+
+function render(){
+    tabla.innerHTML="";
+    const filtro = document.getElementById("filtroLinea").value;
+
+    registros
+        .filter(r => filtro==="" || r.linea===filtro)
+        .forEach((r,i)=>{
+            tabla.innerHTML+=`
+            <tr>
+                <td>${r.fecha}</td>
+                <td>${r.linea}</td>
+                <td>${r.legajo}</td>
+                <td>${r.mes}</td>
+                <td>${r.deja}</td>
+                <td>${r.toma}</td>
+                <td class="actions">
+                    <button onclick="borrar(${i})">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </td>
+            </tr>`;
+        });
+}
+
+function generarPDF(){
+    const filtro = document.getElementById("filtroLinea").value;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(13);
+    doc.text("GENERAL TOMÁS GUIDO",14,15);
+    doc.setFontSize(10);
+    doc.text("Sistema de Gestión Interna",14,21);
+    doc.text(
+        "Cambios de Franco" + (filtro ? " – Línea " + filtro : ""),
+        14,27
+    );
+
+    const datos = registros
+        .filter(r => filtro==="" || r.linea===filtro)
+        .map(r => [r.fecha,r.linea,r.legajo,r.mes,r.deja,r.toma]);
+
+    doc.autoTable({
+        startY:35,
+        head:[["Fecha","Línea","Legajo","Mes","Deja","Toma"]],
+        body:datos,
+        styles:{fontSize:9},
+        headStyles:{fillColor:[15,17,19]}
+    });
+
+    doc.save(
+        "Cambios_de_Franco" +
+        (filtro ? "_Linea_" + filtro : "") +
+        ".pdf"
+    );
+}
+
+render();
+</script>
+
+</body>
+</html>
